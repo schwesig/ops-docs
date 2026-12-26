@@ -2,65 +2,15 @@ vars: {
   d2-config: {
     layout-engine: tala
     theme: "Neutral Default"
-    dark-theme: "Dark Mauve"
-    title: "Open Accelerator cluster topology"
+    title: "MOC cluster topology"
     description: "Clusters by site and environment. At MGHPCC, Open Accelerator, Secure Enclave and BU IS&T run OpenShift hubs with ACM and HyperShift that host the control planes of their hosted clusters; se-core and moc-infra are standalone clusters serving Tang. moc-services on Amazon EKS provides Keycloak login for all OpenShift clusters."
   }
 }
 
+...@_shared/classes
+
 grid-columns: 2
 horizontal-gap: 40
-
-classes: {
-  plain: {
-    label: ""
-    style.fill: transparent
-    style.stroke: transparent
-  }
-  site: {
-    style.font-size: 28
-    style.border-radius: 12
-  }
-  group: {
-    style.font-size: 22
-    style.border-radius: 10
-  }
-  env: {
-    direction: down
-    style.font-size: 18
-    style.border-radius: 8
-  }
-  stack: {
-    label: ""
-    grid-rows: 1
-    grid-gap: 14
-    style.fill: transparent
-    style.stroke: transparent
-  }
-  hub: {
-    style.stroke-width: 3
-    style.bold: true
-    style.border-radius: 6
-  }
-  hosted: {
-    style.border-radius: 6
-  }
-  virtual: {
-    style.border-radius: 6
-    style.stroke-dash: 4
-  }
-  standalone: {
-    style.stroke: "#bf4520"
-    style.stroke-width: 3
-    style.bold: true
-    style.border-radius: 6
-  }
-  service: {
-    shape: rectangle
-    style.border-radius: 0
-    style.stroke: "#6b7280"
-  }
-}
 
 mghpcc: "MGHPCC" {
   class: site
@@ -94,7 +44,13 @@ mghpcc: "MGHPCC" {
       }
       oac_infra: "Infrastructure services" {
         class: env
-        oac-bastion: "OAC bastion\ngw.oac.int.massopen.cloud\nnet boot during cluster install" {class: service}
+        oac-bastion: |md
+          **OAC bastion**
+
+          host gw.oac.int.massopen.cloud
+
+          net boot during cluster install
+        | {class: service}
       }
     }
     se: "Secure Enclave · FIPS" {
@@ -120,7 +76,13 @@ mghpcc: "MGHPCC" {
       }
       se_infra: "Infrastructure services" {
         class: env
-        se-core: "se-core\nstandalone · 3-node compact\nTPM disk encryption · Tang ×3\nfor all SE clusters, not via the hub" {class: standalone}
+        se-core: |md
+          **se-core**
+
+          standalone, 3 nodes, own Argo CD
+
+          Tang ×3: disk keys for se-prod-hub and its hosted clusters
+        | {class: standalone}
       }
     }
     bu: "BU IS&T demo" {
@@ -141,60 +103,47 @@ mghpcc: "MGHPCC" {
     class: group
     moc: "moc-infra-config" {
       class: env
-      moc-infra: "moc-infra\nstandalone · 3-node\nTang for compliant development\nmonitoring of all servers" {class: standalone}
+      moc-infra: |md
+        **moc-infra**
+
+        standalone, 3 nodes
+
+        Tang: disk keys for compliant development
+
+        monitoring of all servers
+      | {class: standalone}
     }
   }
 }
 
-right: {
-  class: plain
+aws: "AWS" {
+  class: site
   grid-columns: 1
   grid-gap: 40
-  aws: "AWS" {
-    class: site
-    grid-columns: 1
-    grid-gap: 40
-    moc-services: "moc-services\nAmazon EKS cluster" {
-      class: env
-      grid-columns: 2
-      grid-gap: 20
-      keycloak: "Keycloak\nOIDC for the OpenShift clusters" {class: service}
-      ldap: "389ds LDAP\nadmin accounts, realm moc-admin" {class: service}
-      postgres: "Postgres\nKeycloak database" {class: service}
-      argocd: "Argo CD\nGitOps for this cluster" {class: service}
-    }
-  }
-  legend: "Legend" {
-    grid-columns: 1
-    grid-gap: 16
-    style.font-size: 18
-    style.stroke-dash: 4
-    style.stroke: "#6b7280"
-    style.stroke-width: 2
-    style.fill: transparent
-    hub: "Hub\nOpenShift · ACM · HyperShift · Argo CD" {class: hub}
-    hosted: "Hosted cluster\ncontrol plane runs on its hub" {class: hosted}
-    virtual: "Virtual hosted cluster\nworkers are VMs on another cluster" {class: virtual}
-    standalone: "Standalone cluster\nno hub" {class: standalone}
-    service: "Service or host\nnot an OpenShift cluster" {class: service}
+  moc-services: "moc-services\nAmazon EKS cluster" {
+    class: env
+    grid-columns: 2
+    grid-gap: 20
+    keycloak: "Keycloak\nOIDC for the OpenShift clusters" {class: service}
+    ldap: "389ds LDAP\nadmin accounts, realm moc-admin" {class: service}
+    postgres: "Postgres\nKeycloak database" {class: service}
+    argocd: "Argo CD\nGitOps for this cluster" {class: service}
   }
 }
 
-version: "v2026.12.16" {
-  shape: text
-  near: top-right
-  style.font-size: 20
-}
-
-footnote: |md
-  **Revisions**
-
-  - 2026-12-15, review feedback: se-core serves Tang to every SE cluster directly; moc-infra added.
-  - 2026-12-15, aligned with the draft architecture diagrams: grouped by site, compliant development as Secure Enclave development, moc-services, OAC bastion, oac-dev-workload2 as virtual cluster.
-  - 2026-12-16, measured on the clusters: andalusia is a virtual cluster on compliant-dev-workload0.
-  - Feedback from further colleagues: to be done.
-| {
-  near: bottom-center
+legend: "Legend" {
+  grid-columns: 1
+  grid-gap: 16
+  style.font-size: 18
+  style.stroke-dash: 4
+  style.stroke: "#6b7280"
+  style.stroke-width: 2
+  style.fill: transparent
+  hub: "Hub\nOpenShift · ACM · HyperShift · Argo CD" {class: hub}
+  hosted: "Hosted cluster\ncontrol plane runs on its hub" {class: hosted}
+  virtual: "Virtual hosted cluster\nworkers are VMs on another cluster" {class: virtual}
+  standalone: "Standalone cluster\nno hub" {class: standalone}
+  service: "Service or host\nnot an OpenShift cluster" {class: service}
 }
 
 mghpcc.envs.se.se.se-prod-hub -> mghpcc.envs.se.se.hosted.se-staging-workload0: "hosts control plane"
@@ -210,6 +159,6 @@ mghpcc.envs.oac.oac_dev.hosted.oac-dev-workload1 -> mghpcc.envs.oac.oac_dev.host
 mghpcc.individual.moc.moc-infra -> mghpcc.envs.se.compliant_dev: "Tang" {style.stroke: "#bf4520"}
 mghpcc.envs.se.se_infra.se-core -> mghpcc.envs.se.se.se-prod-hub: "Tang" {style.stroke: "#bf4520"}
 mghpcc.envs.se.se_infra.se-core -> mghpcc.envs.se.se.hosted.se-staging-workload0: "Tang" {style.stroke: "#bf4520"}
-right.aws.moc-services.keycloak -- right.aws.moc-services.postgres
-right.aws.moc-services.keycloak -- right.aws.moc-services.ldap
-right.aws.moc-services.keycloak -> mghpcc: "OIDC login"
+aws.moc-services.keycloak -- aws.moc-services.postgres
+aws.moc-services.keycloak -- aws.moc-services.ldap
+aws.moc-services.keycloak -> mghpcc: "OIDC login"
